@@ -31,7 +31,7 @@ ALLOWED_REMOTES = (
 CARDS_DIRNAME = "cards"
 RETENTION = timedelta(hours=24)
 # Keep workflow tooling and docs across history squashes.
-KEEP_ALWAYS = (".github", "scripts", "README.md")
+KEEP_ALWAYS = (".github", "scripts", "README.md", ".gitignore")
 
 CARD_NAME_RE = re.compile(
     r"^(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})"

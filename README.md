@@ -50,7 +50,7 @@ https://raw.githubusercontent.com/silentio-cmdq/quiet-wealth-cards/main/cards/20
 Two scheduled GitHub Actions run only in `silentio-cmdq/quiet-wealth-cards`. Each job hard-checks that repository name and will not touch any other repo.
 
 1. **Hourly cleanup** (`.github/workflows/cleanup-cards.yml`) deletes a card only when `now >= post time + 24 hours`. It never deletes earlier. Unmatched filenames are reported and left in place.
-2. **Weekly history squash** (`.github/workflows/squash-history.yml`, Sundays at 06:00 UTC) force-pushes a fresh orphan `main` that contains `README.md`, `.github/`, `scripts/`, still-pending cards, and any unmatched or unexpected files (those are reported, not dropped). Expired cards are omitted from the new tree so they also leave git history.
+2. **Weekly history squash** (`.github/workflows/squash-history.yml`, Sundays at 06:00 UTC) force-pushes a fresh orphan `main` that contains `README.md`, `.github/`, `scripts/`, `.gitignore`, still-pending cards, and any unmatched or unexpected files (those are reported, not dropped). Expired cards are omitted from the new tree so they also leave git history.
 
 Both workflows accept `workflow_dispatch` with a `dry_run` input that **defaults to true**, so a manual run only prints what would happen unless you explicitly set `dry_run` to false. Scheduled runs apply the changes.
 
