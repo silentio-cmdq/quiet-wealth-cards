@@ -1,0 +1,55 @@
+name: Cleanup expired staging cards
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List deletions without changing the repo. Defaults to true for manual runs."
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: github.repository == 'silentio-cmdq/quiet-wealth-cards'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Refuse to run outside the dedicated repo
+        env:
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          if [ "$THIS_REPO" != "silentio-cmdq/quiet-wealth-cards" ]; then
+            echo "Refusing to run in $THIS_REPO"
+            exit 1
+          fi
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Clean up expired cards
+        env:
+          THIS_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$THIS_REPO" != "silentio-cmdq/quiet-wealth-cards" ]; then
+            echo "Refusing to run in $THIS_REPO"
+            exit 1
+          fi
+          # Scheduled runs apply. Manual runs apply only when dry_run is
+          # explicitly false. Any other value defaults to a dry run.
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            MODE=--apply
+          elif [ "${DISPATCH_DRY_RUN:-}" = "false" ]; then
+            MODE=--apply
+          else
+            MODE=--dry-run
+          fi
+          echo "Running scripts/cleanup_cards.py $MODE"
+          python3 scripts/cleanup_cards.py "$MODE"
